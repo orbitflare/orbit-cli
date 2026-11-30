@@ -4,6 +4,8 @@ use serde::{Deserialize, Serialize};
 use std::time::Duration;
 
 const BASE_URL: &str = "https://orbitflare.com/api/customer/v2";
+/// User agent sent on every API request.
+pub const USER_AGENT: &str = concat!("orbitflare-cli/", env!("CARGO_PKG_VERSION"));
 const PUBLIC_RPC_PLANS_URL: &str = "https://orbitflare.com/api/products/category/rpc-plans";
 
 #[derive(Deserialize)]
@@ -396,6 +398,7 @@ struct PublicCatalog {
 
 pub async fn public_rpc_plans() -> CliResult<Vec<RpcPlan>> {
     let resp = Client::builder()
+        .user_agent(USER_AGENT)
         .timeout(Duration::from_secs(30))
         .build()?
         .get(PUBLIC_RPC_PLANS_URL)
@@ -652,6 +655,7 @@ impl OrbitApi {
 
     pub fn with_api_key(api_key: Option<String>) -> Self {
         let client = Client::builder()
+            .user_agent(USER_AGENT)
             .timeout(Duration::from_secs(30))
             .build()
             .expect("Failed to create HTTP client");
@@ -664,6 +668,7 @@ impl OrbitApi {
 
     pub fn with_token(token: &str) -> Self {
         let client = Client::builder()
+            .user_agent(USER_AGENT)
             .timeout(Duration::from_secs(30))
             .build()
             .expect("Failed to create HTTP client");
